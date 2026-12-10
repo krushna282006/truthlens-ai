@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | TruthLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+
+    <div class="auth-card">
+        <div class="logo">◉ TruthLens <span>AI</span></div>
+        <p class="subtitle">Create your account</p>
+
+        <h2>Get Started</h2>
+        <p class="muted">Register to access the news analyzer.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="Enter your name" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" minlength="6" placeholder="Create a password" required>
+
+            <button type="submit" class="primary-btn">Create Account</button>
+        </form>
+
+        <p class="bottom-text">
+            Already registered?
+            <a href="{{ url_for('login') }}">Login</a>
+        </p>
+    </div>
+
+</body>
+</html>

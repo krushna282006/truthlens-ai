@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruthLens AI | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+<div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">◈</span>
+            <span>TruthLens<span class="brand-accent">AI</span></span>
+        </div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link active">
+            <span>⌂</span> Dashboard
+        </a>
+
+        <a href="#history" class="sidebar-link">
+            <span>◷</span> Analysis History
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="user-avatar">
+                {{ (user_name or 'U')[0]|upper }}
+            </div>
+            <div class="user-details">
+                <strong>{{ user_name }}</strong>
+                <small>Logged in</small>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-link">↗</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">WORKSPACE / DASHBOARD</span>
+                <h1>News Intelligence Dashboard</h1>
+            </div>
+            <div class="status-indicator">
+                <span class="status-dot"></span> AI System Online
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Welcome -->
+        <section class="welcome-section">
+            <div>
+                <p class="section-tag">TRUTHLENS AI ANALYTICS</p>
+                <h2>Discover the truth behind the news.</h2>
+                <p>Analyze news articles with Machine Learning and inspect their original source.</p>
+            </div>
+            <div class="welcome-symbol">◈</div>
+        </section>
+
+        <!-- URL Analyzer -->
+        <section class="panel analyzer-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-tag">NEWS ANALYSIS</span>
+                    <h2>Analyze an Article</h2>
+                    <p>Paste a news article URL to extract and analyze its content.</p>
+                </div>
+                <div class="panel-icon">⌕</div>
+            </div>
+
+            
+<form method="POST" action="{{ url_for('dashboard') }}" class="analyzer-form">
+
+    <label for="source_url">ORIGINAL NEWS ARTICLE URL</label>
+
+    <div class="url-input-wrapper">
+        <span>🔗</span>
+        <input
+            type="url"
+            id="source_url"
+            name="source_url"
+            placeholder="https://example.com/news/article"
+            value="{{ source_url or '' }}"
+            required
+        >
+    </div>
+
+    <button type="submit" class="analyze-btn">
+        Analyze News <span>→</span>
+    </button>
+
+</form>
+
+        </section>
+
+        <!-- Results -->
+        {% if result %}
+        <section class="results-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">ANALYSIS REPORT</span>
+                    <h2>Analysis Results</h2>
+                </div>
+                <span class="report-label">LATEST REPORT</span>
+            </div>
+
+            <div class="result-banner">
+                <div>
+                    <span class="result-caption">MACHINE LEARNING PREDICTION</span>
+                    <h2 class="{{ 'real-result' if result == 'REAL NEWS' else 'fake-result' }}">
+                        {{ result }}
+                    </h2>
+                    <p>{{ verification_note }}</p>
+                </div>
+                <div class="result-symbol">◈</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>ML PREDICTION</span>
+                    <h3>{{ ml_prediction }}</h3>
+                    <small>Model classification</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>MODEL SCORE</span>
+                    <h3>{{ confidence }}%</h3>
+                    <div class="progress">
+                        <div class="progress-fill" data-width="{{ confidence }}"></div>
+                    </div>
+                    <small>Prediction confidence</small>
+                </div>
+            </div>
+
+            <!-- Extracted Article -->
+            <div class="panel article-panel">
+                <span class="section-tag">EXTRACTED CONTENT</span>
+                <h2>{{ headline or 'Article headline unavailable' }}</h2>
+
+                <div class="article-divider"></div>
+
+                <h3>Article Text</h3>
+                <p class="article-content">{{ article }}</p>
+
+                <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer" class="source-link">
+                    Open Original Article ↗
+                </a>
+            </div>
+
+            <div class="disclaimer-box">
+                <strong>Important:</strong>
+                This is an AI model prediction, not verified fact-checking.
+                A prediction does not prove that an article is true or false.
+            </div>
+
+        </section>
+        {% endif %}
+
+        <!-- History -->
+        <section class="panel history-panel" id="history">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-tag">YOUR ACTIVITY</span>
+                    <h2>Recent Analysis History</h2>
+                </div>
+                <span class="history-count">{{ history|length }} Records</span>
+            </div>
+
+            {% if history %}
+                <div class="history-list">
+                    {% for item in history %}
+                    <div class="history-item">
+                        <div class="history-icon">◈</div>
+                        <div class="history-info">
+                            <strong>{{ item['headline'] or 'Untitled Article' }}</strong>
+                            <small>ML Model Score: {{ item['confidence'] }}%</small>
+                        </div>
+                        <span class="history-status {{ 'real-result' if item['result'] == 'REAL NEWS' else ('fake-result' if item['result'] == 'FAKE NEWS' else 'unverified-result') }}">
+                            {{ item['result'] }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-history">No analysis records yet. Analyze your first news article above.</p>
+            {% endif %}
+        </section>
+
+        <footer class="page-footer">
+            TruthLens AI © 2026 | Machine Learning Based News Analysis
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    document.querySelectorAll(".progress-fill").forEach(function(bar) {
+        const width = Number(bar.dataset.width);
+        bar.style.width = Math.max(0, Math.min(100, width)) + "%";
+    });
+</script>
+
+</body>
+</html>
